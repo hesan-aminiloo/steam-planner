@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+  <html lang="en">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Steam Planner - Connecting...</title>
+      <style>
+          * {
+              margin: 0;
+              padding: 0;
+              box-sizing: border-box;
+          }
+          body {
+              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              min-height: 100vh;
+              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+              color: white;
+          }
+          .container {
+              text-align: center;
+              padding: 40px;
+          }
+          .spinner {
+              border: 4px solid rgba(255, 255, 255, 0.3);
+              border-top: 4px solid white;
+              border-radius: 50%;
+              width: 60px;
+              height: 60px;
+              animation: spin 1s linear infinite;
+              margin: 0 auto 30px;
+          }
+          @keyframes spin {
+              0% { transform: rotate(0deg); }
+              100% { transform: rotate(360deg); }
+          }
+          h1 {
+              font-size: 24px;
+              margin-bottom: 10px;
+          }
+          p {
+              font-size: 16px;
+              opacity: 0.9;
+          }
+          .error {
+              background: #ff4444;
+              padding: 20px;
+              border-radius: 12px;
+              margin-top: 20px;
+          }
+      </style>
+  </head>
+  <body>
+      <div class="container">
+          <div class="spinner"></div>
+          <h1>Connecting to Steam Planner...</h1>
+          <p>Redirecting you back to the app</p>
+          <div id="error"></div>
+      </div>
+
+      <script>
+          // Extract Steam ID from OpenID response
+          const params = new URLSearchParams(window.location.search);
+          const claimedId = params.get('openid.claimed_id');
+
+          console.log('Callback received');
+          console.log('Claimed ID:', claimedId);
+
+          if (claimedId) {
+              // Extract Steam ID from the claimed_id URL
+              // Format: https://steamcommunity.com/openid/id/76561198123456789
+              const steamId = claimedId.split('/').pop();
+
+              console.log('Extracted Steam ID:', steamId);
+
+              // Redirect to app with Steam ID
+              const appUrl = `todogames://auth?steamid=${steamId}`;
+              console.log('Redirecting to:', appUrl);
+
+              window.location.href = appUrl;
+
+              // Fallback message after 2 seconds
+              setTimeout(() => {
+                  document.querySelector('.container').innerHTML = `
+                      <h1>✅ Authentication Successful!</h1>
+                      <p>If the app didn't open automatically, please return to Steam Planner.</p>
+                      <p style="margin-top: 20px; font-size: 14px;">Steam ID: ${steamId}</p>
+                  `;
+              }, 2000);
+          } else {
+              console.error('No claimed_id found');
+              document.getElementById('error').innerHTML = `
+                  <div class="error">
+                      <h2>❌ Authentication Failed</h2>
+                      <p>Could not get Steam ID from the response.</p>
+                  </div>
+              `;
+          }
+      </script>
+  </body>
+  </html>
